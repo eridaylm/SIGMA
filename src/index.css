@@ -1,0 +1,14 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+
+body { font-family: "Segoe UI", system-ui, sans-serif; background: #f4f7fb; color: #14233e; }
+button:enabled, select, input[type=range] { cursor: pointer; }
+button:disabled { opacity: .55; }
+button { transition: background-color .15s; }
+th, td { padding: .85rem 1.25rem; white-space: nowrap; }
+th { font-weight: 600; }
+@layer components {
+  .panel { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .field { @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-teal-600; }
+  .caption { @apply text-xs font-semibold tracking-wide text-slate-500; }
+  .action { @apply flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold; }
+}
