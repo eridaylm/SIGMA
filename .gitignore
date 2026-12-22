@@ -1,5 +1,9 @@
 node_modules/
 dist/
+.vercel/
+.env
+.env.*
+!.env.example
 .agent/
 shots/
 _AKA__Deskripsi_Tugas_Besar 2627_1.pdf

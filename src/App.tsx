@@ -150,13 +150,13 @@ export default function App() {
     : null
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-clip">
       <TopNav busy={busy} progressText={progressText} />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+      <main className="mx-auto w-full max-w-7xl space-y-5 px-3.5 py-5 sm:space-y-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
         <HeroKpiStrip latest={latest} timeUnit={timeUnit} />
 
-        <div className="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
           <ControlPanel
             mode={mode}
             setMode={setMode}
@@ -205,8 +205,8 @@ export default function App() {
         <ComplexityOverview />
       </main>
 
-      <footer className="border-t border-ink-200/80 bg-white/60 py-5 text-center text-xs text-ink-500">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <footer className="border-t border-ink-200/80 bg-white/60 py-5 text-center text-xs leading-relaxed text-ink-500">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <strong className="font-semibold text-ink-700">SIGMA</strong> · Tugas Besar Analisis Kompleksitas Algoritma (AKA) Semester Ganjil 2026/2027
         </div>
       </footer>

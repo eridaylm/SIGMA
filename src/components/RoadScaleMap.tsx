@@ -46,6 +46,14 @@ function measureRoute(points: Coordinate[]) {
   }
 }
 
+function getFitOptions(targetMap: L.Map): L.FitBoundsOptions {
+  const isNarrow = targetMap.getSize().x < 520
+  return {
+    padding: isNarrow ? [24, 34] : [35, 65],
+    maxZoom: isNarrow ? 17 : 18,
+  }
+}
+
 export default function RoadScaleMap() {
   const [map, setMap] = useState<L.Map | null>(null)
   const [points, setPoints] = useState<Coordinate[]>(SAMPLE_COORDS)
@@ -99,7 +107,7 @@ export default function RoadScaleMap() {
     const group = L.layerGroup().addTo(map)
     L.polyline(route.path, { color: 'white', weight: 9 }).addTo(group)
     const line = L.polyline(route.path, { color: '#533afd', weight: 5 }).addTo(group)
-    map.fitBounds(line.getBounds(), { padding: [35, 65], maxZoom: 18, animate: false })
+    map.fitBounds(line.getBounds(), { ...getFitOptions(map), animate: false })
 
     route.markers.forEach((point, i) => {
       const name = String.fromCharCode(65 + i)
@@ -116,8 +124,9 @@ export default function RoadScaleMap() {
     route.labels.forEach((point, i) => {
       L.tooltip({
         permanent: true,
+        className: 'sigma-map-tooltip',
         direction: i % 2 ? 'bottom' : 'top',
-        offset: [0, i % 2 ? 15 : -15],
+        offset: [0, i % 2 ? 12 : -12],
         opacity: 1,
       })
         .setLatLng(point)
@@ -147,13 +156,13 @@ export default function RoadScaleMap() {
           }
 
   return (
-    <section id="peta-studi-kasus" className="panel scroll-mt-20 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-5">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
+    <section id="peta-studi-kasus" className="panel scroll-mt-28 overflow-hidden md:scroll-mt-20">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-4 sm:p-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-base text-ink-900 sm:text-lg">
               <MapPinIcon className="size-4 text-iter-600" />
-              Peta Studi Kasus Ruas Jalan Purwokerto
+              <span>Peta Studi Kasus Ruas Jalan Purwokerto</span>
             </h2>
             <span
               role="status"
@@ -163,50 +172,48 @@ export default function RoadScaleMap() {
               {tileError ? ' · Basemap terbatas' : ''}
             </span>
           </div>
-          <p className="mt-1 text-xs text-ink-500">
+          <p className="mt-1 break-words text-xs text-ink-500">
             Ilustrasi penskalaan rasio jarak nyata A–E dengan Euclidean GCD (terpisah dari data benchmark).
           </p>
         </div>
 
         <button
           type="button"
-          className="action border border-ink-200 bg-white px-3.5 py-2 text-xs text-ink-700 hover:bg-ink-50"
+          className="action shrink-0 border border-ink-200 bg-white px-3.5 py-2 text-xs text-ink-700 hover:bg-ink-50"
           disabled={!map}
-          onClick={() =>
-            map?.fitBounds(L.latLngBounds(route.path), { padding: [35, 65], maxZoom: 18 })
-          }
+          onClick={() => map && map.fitBounds(L.latLngBounds(route.path), getFitOptions(map))}
         >
           Reset View
         </button>
       </div>
 
-      <MapContainer ref={setMap} scrollWheelZoom={false} className="relative z-0 h-80 w-full sm:h-96" />
+      <MapContainer ref={setMap} scrollWheelZoom={false} className="relative z-0 h-64 w-full sm:h-80 lg:h-96" />
 
-      <div className="p-5">
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr]">
-          <div className="panel-subtle p-4">
+      <div className="p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="panel-subtle min-w-0 p-3.5 sm:p-4">
             <div className="caption">Jarak A–B, B–C, C–D, D–E (m)</div>
-            <strong className="font-mono-tabular mt-1 block text-base font-semibold text-ink-900 sm:text-lg">
+            <strong className="font-mono-tabular mt-1 block break-words text-sm font-semibold text-ink-900 sm:text-base lg:text-lg">
               {route.distances.join(' : ')}
             </strong>
           </div>
 
-          <div className="panel-subtle p-4 sm:min-w-[130px] sm:text-center">
+          <div className="panel-subtle min-w-0 p-3.5 sm:min-w-[120px] sm:p-4 sm:text-center">
             <div className="caption">FPB</div>
-            <strong className="font-mono-tabular mt-1 block text-base font-semibold text-ink-900 sm:text-lg">
+            <strong className="font-mono-tabular mt-1 block text-sm font-semibold text-ink-900 sm:text-base lg:text-lg">
               {route.gcd} m
             </strong>
           </div>
 
-          <div className="rounded-md border border-iter-200/80 bg-iter-50/80 p-4 text-iter-900">
+          <div className="min-w-0 rounded-md border border-iter-200/80 bg-iter-50/80 p-3.5 text-iter-900 sm:p-4">
             <div className="caption text-iter-700">Rasio Akhir (÷ FPB)</div>
-            <strong className="font-mono-tabular mt-1 block text-base font-semibold sm:text-lg">
+            <strong className="font-mono-tabular mt-1 block break-words text-sm font-semibold sm:text-base lg:text-lg">
               {route.ratios.join(' : ')}
             </strong>
           </div>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-ink-500">
+        <p className="mt-3 break-words text-xs leading-relaxed text-ink-500">
           Titik A–E ditempatkan pada 0%, 20%, 50%, 70%, dan 100% panjang rute contoh yang dibulatkan ke kelipatan 10 m.
           Setiap 1 satuan rasio peta mewakili jarak riil <strong className="font-mono-tabular text-ink-700">{route.gcd} m</strong>.
         </p>

@@ -49,15 +49,15 @@ function divide(D, left, right):
 
 export default function ComplexityOverview() {
   return (
-    <section id="analisis-kompleksitas" className="scroll-mt-20 space-y-5">
+    <section id="analisis-kompleksitas" className="scroll-mt-28 space-y-5 md:scroll-mt-20">
       <div className="panel overflow-hidden">
-        <div className="border-b border-ink-100 p-5 sm:p-6">
+        <div className="border-b border-ink-100 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base text-ink-900 sm:text-lg">
                 Analisis Kompleksitas Asimtotik &amp; Desain Algoritma
               </h2>
-              <p className="mt-1 text-xs text-ink-500">
+              <p className="mt-1 break-words text-xs text-ink-500">
                 Ringkasan teoretis dengan <code className="font-mono">N</code> = jumlah ruas jalan dan{' '}
                 <code className="font-mono">M</code> = nilai jarak maksimum (m).
               </p>
@@ -68,7 +68,11 @@ export default function ComplexityOverview() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <p className="border-b border-ink-100 bg-ink-50/70 px-4 py-1.5 text-[11px] text-ink-500 sm:hidden">
+          Geser tabel ke samping untuk membaca perbandingan lengkap →
+        </p>
+
+        <div className="w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="border-b border-ink-200 bg-ink-50 text-[11px] text-ink-600">
               <tr>
@@ -84,7 +88,7 @@ export default function ComplexityOverview() {
                   <td className="font-semibold text-ink-900">{item.aspect}</td>
                   <td className="font-mono-tabular font-semibold text-iter-700">{item.iterative}</td>
                   <td className="font-mono-tabular font-semibold text-rec-700">{item.recursive}</td>
-                  <td className="min-w-[280px] whitespace-normal text-xs leading-relaxed text-ink-600">
+                  <td className="min-w-[260px] whitespace-normal text-xs leading-relaxed text-ink-600">
                     {item.note}
                   </td>
                 </tr>
@@ -94,66 +98,66 @@ export default function ComplexityOverview() {
         </div>
 
         {/* Analytical Callouts */}
-        <div className="grid gap-3 border-t border-ink-100 bg-ink-50/60 p-5 sm:grid-cols-2">
-          <div className="rounded-md border border-amber-200/80 bg-amber-50/60 p-4">
+        <div className="grid gap-3 border-t border-ink-100 bg-ink-50/60 p-4 sm:grid-cols-2 sm:p-5">
+          <div className="min-w-0 rounded-md border border-amber-200/80 bg-amber-50/60 p-3.5 sm:p-4">
             <h3 className="text-xs font-semibold text-amber-900">
               Fenomena Worst Case (Teorema Lamé)
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-amber-950/80">
-              Dataset terburuk <code className="font-mono font-semibold">[987, 610, 987, 610, …]</code>{' '}
+            <p className="mt-1.5 break-words text-xs leading-relaxed text-amber-950/80">
+              Dataset terburuk <code className="break-words font-mono font-semibold">[987, 610, 987, 610, …]</code>{' '}
               memaksa langkah Euclid maksimum (15 modulo) di setiap pasangan daun pada pohon{' '}
               <strong>Divide &amp; Conquer</strong>, sehingga operasi modulo tumbuh proporsional{' '}
               <code className="font-mono">O(N log M)</code>. Sebaliknya, pada{' '}
               <strong>Sequential Iterative Fold</strong>, setelah pasangan pertama menghasilkan{' '}
-              <code className="font-mono">gcd(987, 610) = 1</code>, seluruh sisa elemen hanya melakukan{' '}
+              <code className="break-words font-mono">gcd(987, 610) = 1</code>, seluruh sisa elemen hanya melakukan{' '}
               <code className="font-mono">gcd(1, x)</code> (2 langkah modulo/elemen), bahkan 0 langkah jika{' '}
               <em>Early Exit</em> aktif.
             </p>
           </div>
 
-          <div className="rounded-md border border-rec-200/80 bg-rec-50/50 p-4">
+          <div className="min-w-0 rounded-md border border-rec-200/80 bg-rec-50/50 p-3.5 sm:p-4">
             <h3 className="text-xs font-semibold text-rec-900">
               Mengapa Divide &amp; Conquer, Bukan Rekursi Linear O(N)?
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-rec-950/80">
-              Rekursi linear <code className="font-mono">gcd(D[i], linearRec(i+1))</code> memerlukan{' '}
+            <p className="mt-1.5 break-words text-xs leading-relaxed text-rec-950/80">
+              Rekursi linear <code className="break-all font-mono sm:break-words">gcd(D[i], linearRec(i+1))</code> memerlukan{' '}
               <code className="font-mono">N</code> frame stack berturut-turut, yang berisiko memicu{' '}
               <em>Maximum call stack size exceeded</em> di JavaScript saat <code className="font-mono">N = 10.000</code>.
               Pendekatan <strong>Divide &amp; Conquer</strong> membagi array menjadi dua paruh sehingga kedalaman stack
-              terjaga pada <code className="font-mono">O(log N + log M)</code> (~14–29 frame saja untuk N = 10.000).
+              terjaga pada <code className="break-words font-mono">O(log N + log M)</code> (~14–29 frame saja untuk N = 10.000).
             </p>
           </div>
         </div>
       </div>
 
       {/* Side-by-side Pseudocode Cards */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="panel overflow-hidden">
-          <div className="flex items-center justify-between border-b border-iter-100 bg-iter-50/60 px-5 py-3">
-            <div className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-iter-600" />
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+        <div className="panel min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-iter-100 bg-iter-50/60 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-full bg-iter-600" />
               <h3 className="text-sm font-semibold text-iter-950">Pseudocode Iteratif</h3>
             </div>
             <span className="font-mono-tabular rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-iter-700 ring-1 ring-iter-200">
               Space O(1)
             </span>
           </div>
-          <pre className="font-mono-tabular overflow-x-auto p-5 text-xs leading-relaxed text-ink-800">
+          <pre className="font-mono-tabular overflow-x-auto p-4 text-[11px] leading-relaxed text-ink-800 sm:p-5 sm:text-xs">
             <code>{ITERATIVE_PSEUDOCODE}</code>
           </pre>
         </div>
 
-        <div className="panel overflow-hidden">
-          <div className="flex items-center justify-between border-b border-rec-100 bg-rec-50/60 px-5 py-3">
-            <div className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-rec-600" />
+        <div className="panel min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rec-100 bg-rec-50/60 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-full bg-rec-600" />
               <h3 className="text-sm font-semibold text-rec-950">Pseudocode Rekursif (D&amp;C)</h3>
             </div>
             <span className="font-mono-tabular rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-rec-700 ring-1 ring-rec-200">
               Stack O(log N + log M)
             </span>
           </div>
-          <pre className="font-mono-tabular overflow-x-auto p-5 text-xs leading-relaxed text-ink-800">
+          <pre className="font-mono-tabular overflow-x-auto p-4 text-[11px] leading-relaxed text-ink-800 sm:p-5 sm:text-xs">
             <code>{RECURSIVE_PSEUDOCODE}</code>
           </pre>
         </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CartesianGrid,
   Line,
@@ -34,6 +34,13 @@ interface BenchmarkChartProps {
 }
 
 const LOG_TICKS = [1, 10, 20, 50, 100, 500, 1000, 2500, 5000, 10000]
+const MOBILE_LOG_TICKS = [1, 10, 100, 1000, 10000]
+
+function formatCompactAxisTick(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value % 1_000_000 === 0 ? 0 : 1)}M`
+  if (value >= 1_000) return `${(value / 1_000).toFixed(value % 1_000 === 0 ? 0 : 1)}K`
+  return String(value)
+}
 
 interface TooltipPayloadItem {
   name: string
@@ -67,21 +74,21 @@ function CustomTooltip({
 
   if (view === 'scenarios') {
     return (
-      <div className="min-w-[230px] rounded-md border border-ink-200 bg-white/95 p-3 text-xs shadow-pop">
-        <div className="mb-2 flex items-center justify-between border-b border-ink-100 pb-1.5">
+      <div className="w-max max-w-[240px] rounded-md border border-ink-200 bg-white/95 p-2.5 text-xs shadow-pop sm:min-w-[230px] sm:max-w-[290px] sm:p-3">
+        <div className="mb-2 flex items-center justify-between gap-2 border-b border-ink-100 pb-1.5">
           <span className="font-mono-tabular font-semibold text-ink-900">
             N = {formatN(Number(row.n))}
           </span>
-          <span className="text-[11px] font-medium text-ink-500">Perbandingan Skenario</span>
+          <span className="text-[11px] font-medium text-ink-500">Perbandingan</span>
         </div>
         <div className="space-y-1">
           {payload.map((entry) => (
-            <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-1.5 font-medium text-ink-700">
-                <span className="size-2 rounded-full" style={{ backgroundColor: entry.color }} />
-                {entry.name}
+            <div key={entry.dataKey} className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink-700">
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+                <span className="truncate">{entry.name}</span>
               </span>
-              <span className="font-mono-tabular font-semibold text-ink-900">
+              <span className="font-mono-tabular shrink-0 font-semibold text-ink-900">
                 {formatVal(entry.value)}
               </span>
             </div>
@@ -93,8 +100,8 @@ function CustomTooltip({
 
   const typedRow = row as unknown as BenchmarkRow
   return (
-    <div className="min-w-[250px] rounded-md border border-ink-200 bg-white/95 p-3.5 text-xs shadow-pop">
-      <div className="mb-2 flex items-center justify-between border-b border-ink-100 pb-2">
+    <div className="w-max max-w-[245px] rounded-md border border-ink-200 bg-white/95 p-3 text-xs shadow-pop sm:min-w-[245px] sm:max-w-[300px] sm:p-3.5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 border-b border-ink-100 pb-2">
         <span className="font-mono-tabular text-sm font-semibold text-ink-900">
           N = {formatN(typedRow.n)}
         </span>
@@ -105,12 +112,12 @@ function CustomTooltip({
 
       <div className="space-y-1.5">
         {payload.map((entry) => (
-          <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-1.5 font-semibold text-ink-700">
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
-              {entry.name}
+          <div key={entry.dataKey} className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-1.5 font-semibold text-ink-700">
+              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span className="truncate">{entry.name}</span>
             </span>
-            <span className="font-mono-tabular font-semibold text-ink-900">
+            <span className="font-mono-tabular shrink-0 font-semibold text-ink-900">
               {formatVal(entry.value)}
             </span>
           </div>
@@ -119,23 +126,23 @@ function CustomTooltip({
 
       <div className="mt-2.5 space-y-1 border-t border-ink-100 pt-2 text-[11px] text-ink-600">
         {typedRow.differenceMs !== null && (
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-2">
             <span>Selisih waktu</span>
-            <span className="font-mono-tabular font-semibold text-ink-800">
+            <span className="font-mono-tabular text-right font-semibold text-ink-800">
               {formatDurationBadge(typedRow.differenceMs, timeUnit)}
               {typedRow.speedup ? ` (${typedRow.speedup.toFixed(2)}×)` : ''}
             </span>
           </div>
         )}
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-2">
           <span>Ops Modulo (I / R)</span>
-          <span className="font-mono-tabular font-semibold text-ink-800">
+          <span className="font-mono-tabular text-right font-semibold text-ink-800">
             {formatNumberCompact(typedRow.iterModuloOps)} / {formatNumberCompact(typedRow.recModuloOps)}
           </span>
         </div>
-        <div className="flex justify-between">
-          <span>Max Stack Depth (I / R)</span>
-          <span className="font-mono-tabular font-semibold text-ink-800">
+        <div className="flex justify-between gap-2">
+          <span>Max Depth (I / R)</span>
+          <span className="font-mono-tabular text-right font-semibold text-ink-800">
             {typedRow.iterMaxDepth} / {typedRow.recMaxDepth} frame
           </span>
         </div>
@@ -156,6 +163,17 @@ export default function BenchmarkChart({
   const [metric, setMetric] = useState<ChartMetric>('time')
   const [xScale, setXScale] = useState<XScale>('log')
   const [view, setView] = useState<ChartView>('active')
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const latest = rows[0]
   const displayScenario = latest?.scenario ?? activeScenario
@@ -202,7 +220,8 @@ export default function BenchmarkChart({
   const currentData = view === 'scenarios' ? scenarioComparisonData : activeData
   const maxN = currentData.length ? currentData[currentData.length - 1].n : 10000
   const logDomainMax = maxN <= 1 ? 10 : 'dataMax'
-  const logTicks = LOG_TICKS.filter((t) => t <= Math.max(10, maxN))
+  const baseLogTicks = isMobile ? MOBILE_LOG_TICKS : LOG_TICKS
+  const logTicks = baseLogTicks.filter((t) => t <= Math.max(10, maxN))
 
   const iterKey =
     metric === 'time' ? 'iterativeMs' : metric === 'modulo' ? 'iterModuloOps' : 'iterRecursiveCalls'
@@ -231,10 +250,10 @@ export default function BenchmarkChart({
   ]
 
   return (
-    <section className="panel flex min-w-0 flex-col justify-between p-5 sm:p-6">
+    <section className="panel flex min-w-0 flex-col justify-between p-4 sm:p-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base text-ink-900 sm:text-lg">
               Visualisasi Kurva Kompleksitas
@@ -247,7 +266,7 @@ export default function BenchmarkChart({
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-ink-500">
+          <p className="mt-1 break-words text-xs text-ink-500">
             {latest
               ? metric === 'time'
                 ? `Rata-rata ${latest.runs} sampel · ${latest.pureGcd ? 'Pure GCD Reduction' : 'GCD + Normalisasi Rasio'}`
@@ -265,7 +284,7 @@ export default function BenchmarkChart({
             <button
               type="button"
               onClick={() => setView('active')}
-              className={`rounded-lg px-2.5 py-1 transition-all ${
+              className={`min-h-[32px] rounded-lg px-2.5 py-1 transition-all ${
                 view === 'active' ? 'bg-white text-ink-900' : 'text-ink-600 hover:text-ink-900'
               }`}
             >
@@ -279,7 +298,7 @@ export default function BenchmarkChart({
                 }
                 setView('scenarios')
               }}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition-all ${
+              className={`inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2.5 py-1 transition-all ${
                 view === 'scenarios' ? 'bg-white text-ink-900' : 'text-ink-600 hover:text-ink-900'
               }`}
             >
@@ -295,7 +314,7 @@ export default function BenchmarkChart({
                 key={s}
                 type="button"
                 onClick={() => setXScale(s)}
-                className={`rounded-lg px-2.5 py-1 transition-all ${
+                className={`min-h-[32px] rounded-lg px-2.5 py-1 transition-all ${
                   xScale === s ? 'bg-white text-ink-900' : 'text-ink-600 hover:text-ink-900'
                 }`}
               >
@@ -308,7 +327,7 @@ export default function BenchmarkChart({
 
       {/* Metric Tabs + Legend */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 pb-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-md border border-ink-200/80 bg-ink-50 p-1 text-xs font-semibold">
+        <div className="grid w-full grid-cols-3 gap-1 rounded-md border border-ink-200/80 bg-ink-50 p-1 text-[11px] font-semibold sm:inline-flex sm:w-auto sm:text-xs">
           {(
             [
               ['time', 'Waktu Eksekusi'],
@@ -320,7 +339,7 @@ export default function BenchmarkChart({
               key={key}
               type="button"
               onClick={() => setMetric(key)}
-              className={`rounded-lg px-3 py-1 transition-all ${
+              className={`min-h-[34px] rounded-lg px-2 py-1.5 text-center leading-tight transition-all sm:min-h-0 sm:px-3 sm:py-1 ${
                 metric === key
                   ? 'bg-ink-900 text-white'
                   : 'text-ink-600 hover:text-ink-900'
@@ -332,29 +351,29 @@ export default function BenchmarkChart({
         </div>
 
         {view === 'active' && latest && (
-          <div className="flex items-center gap-4 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
             {displayMode !== 'recursive' && (
               <span className="inline-flex items-center gap-1.5 text-iter-700">
-                <span className="size-2.5 rounded-full bg-iter-600" />
+                <span className="size-2.5 shrink-0 rounded-full bg-iter-600" />
                 Iteratif
               </span>
             )}
             {displayMode !== 'iterative' && (
               <span className="inline-flex items-center gap-1.5 text-rec-700">
-                <span className="size-2.5 rounded-full bg-rec-600" />
+                <span className="size-2.5 shrink-0 rounded-full bg-rec-600" />
                 Rekursif
               </span>
             )}
           </div>
         )}
         {view === 'scenarios' && currentData.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold">
             {scenarioLines
               .filter((line) => scenarioComparisonData.some((d) => d[line.key] !== undefined))
               .map((line) => (
                 <span key={line.key} className="inline-flex items-center gap-1.5 text-ink-700">
                   <span
-                    className="inline-block h-0 w-4"
+                    className="inline-block h-0 w-4 shrink-0"
                     style={{
                       borderBottom: `2px ${line.dashed ? 'dashed' : 'solid'} ${line.color}`,
                     }}
@@ -366,11 +385,26 @@ export default function BenchmarkChart({
         )}
       </div>
 
+      {/* Compact Y-axis label on mobile to prevent tick/label overlap */}
+      {currentData.length > 0 && isMobile && (
+        <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-ink-500">
+          <span>Sumbu Y: {yLabel}</span>
+          <span>Skala X: {xScale === 'log' ? 'Log' : 'Linear'}</span>
+        </div>
+      )}
+
       {/* Chart Area */}
-      <div className="mt-4 h-80 w-full text-xs sm:h-[340px]">
+      <div className="mt-2 h-[260px] w-full text-xs sm:mt-4 sm:h-[320px] lg:h-[340px]">
         {currentData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={currentData} margin={{ top: 12, right: 20, bottom: 24, left: 10 }}>
+            <LineChart
+              data={currentData}
+              margin={
+                isMobile
+                  ? { top: 8, right: 12, bottom: 22, left: 0 }
+                  : { top: 12, right: 20, bottom: 26, left: 14 }
+              }
+            >
               <CartesianGrid stroke="#e3e8ee" strokeDasharray="4 4" vertical={false} />
               <XAxis
                 dataKey="n"
@@ -379,44 +413,56 @@ export default function BenchmarkChart({
                 domain={xScale === 'log' ? [1, logDomainMax] : [0, maxN <= 1 ? 10 : 'dataMax']}
                 ticks={xScale === 'log' && logTicks.length > 1 ? logTicks : undefined}
                 allowDataOverflow
-                tickFormatter={formatN}
+                tickFormatter={(v: number) => (isMobile ? formatCompactAxisTick(v) : formatN(v))}
                 stroke="#64748d"
+                tick={{ fontSize: isMobile ? 10 : 11 }}
                 tickLine={false}
                 axisLine={{ stroke: '#c9d3df' }}
-                minTickGap={18}
+                minTickGap={isMobile ? 22 : 18}
                 label={{
-                  value: `Ukuran Input N (${xScale === 'log' ? 'Skala Logaritmik' : 'Skala Linear'})`,
+                  value: isMobile
+                    ? `Ukuran Input N`
+                    : `Ukuran Input N (${xScale === 'log' ? 'Skala Logaritmik' : 'Skala Linear'})`,
                   position: 'bottom',
-                  offset: 8,
+                  offset: isMobile ? 6 : 10,
                   fill: '#64748d',
-                  fontSize: 11,
+                  fontSize: isMobile ? 10 : 11,
                 }}
               />
               <YAxis
                 stroke="#64748d"
+                tick={{ fontSize: isMobile ? 10 : 11 }}
                 tickLine={false}
                 axisLine={false}
-                width={66}
+                width={isMobile ? 46 : 70}
                 tickFormatter={(v: number) =>
                   metric === 'time'
                     ? v < 0.01 && v > 0
-                      ? v.toFixed(4)
+                      ? v.toFixed(isMobile ? 3 : 4)
                       : v < 1
-                        ? v.toFixed(3)
-                        : v.toFixed(2)
-                    : formatNumberCompact(v)
+                        ? v.toFixed(isMobile ? 2 : 3)
+                        : v.toFixed(isMobile ? 1 : 2)
+                    : isMobile
+                      ? formatCompactAxisTick(v)
+                      : formatNumberCompact(v)
                 }
-                label={{
-                  value: yLabel,
-                  angle: -90,
-                  position: 'insideLeft',
-                  textAnchor: 'middle',
-                  dx: -4,
-                  fill: '#64748d',
-                  fontSize: 11,
-                }}
+                label={
+                  isMobile
+                    ? undefined
+                    : {
+                        value: yLabel,
+                        angle: -90,
+                        position: 'insideLeft',
+                        style: { textAnchor: 'middle' },
+                        dx: -8,
+                        fill: '#64748d',
+                        fontSize: 11,
+                      }
+                }
               />
               <Tooltip
+                allowEscapeViewBox={{ x: false, y: false }}
+                wrapperStyle={{ zIndex: 20, maxWidth: 'calc(100vw - 32px)' }}
                 content={<CustomTooltip metric={metric} timeUnit={timeUnit} view={view} />}
               />
 
@@ -429,8 +475,8 @@ export default function BenchmarkChart({
                       name="Iteratif"
                       stroke="#533afd"
                       strokeWidth={2.5}
-                      dot={{ r: 4, strokeWidth: 2, fill: '#fff' }}
-                      activeDot={{ r: 6 }}
+                      dot={{ r: isMobile ? 3 : 4, strokeWidth: 2, fill: '#fff' }}
+                      activeDot={{ r: isMobile ? 5 : 6 }}
                       isAnimationActive={false}
                       connectNulls
                     />
@@ -442,8 +488,8 @@ export default function BenchmarkChart({
                       name="Rekursif"
                       stroke="#ea2261"
                       strokeWidth={2.5}
-                      dot={{ r: 4, strokeWidth: 2, fill: '#fff' }}
-                      activeDot={{ r: 6 }}
+                      dot={{ r: isMobile ? 3 : 4, strokeWidth: 2, fill: '#fff' }}
+                      activeDot={{ r: isMobile ? 5 : 6 }}
                       isAnimationActive={false}
                       connectNulls
                     />
@@ -463,8 +509,8 @@ export default function BenchmarkChart({
                       stroke={line.color}
                       strokeWidth={2.2}
                       strokeDasharray={line.dashed ? '5 4' : undefined}
-                      dot={{ r: 3.5, fill: '#fff', strokeWidth: 2 }}
-                      activeDot={{ r: 5.5 }}
+                      dot={{ r: isMobile ? 2.5 : 3.5, fill: '#fff', strokeWidth: 2 }}
+                      activeDot={{ r: isMobile ? 4.5 : 5.5 }}
                       isAnimationActive={false}
                       connectNulls
                     />
@@ -473,15 +519,15 @@ export default function BenchmarkChart({
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-ink-300 bg-ink-50/80 p-6 text-center">
-            <div className="mb-3 grid size-12 place-items-center rounded-lg bg-iter-50 text-iter-600 ring-1 ring-iter-200/70">
-              <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={1.8}>
+          <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-ink-300 bg-ink-50/80 p-5 text-center sm:p-6">
+            <div className="mb-3 grid size-11 place-items-center rounded-lg bg-iter-50 text-iter-600 ring-1 ring-iter-200/70 sm:size-12">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={1.8}>
                 <path d="M3 3v18h18" />
                 <path d="m7 15 4-4 4 3 5-7" />
               </svg>
             </div>
             <h3 className="text-sm font-semibold text-ink-800">Belum ada data grafik</h3>
-            <p className="mt-1 max-w-sm text-xs text-ink-500">
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-ink-500">
               Klik tombol di bawah untuk menjalankan benchmark lengkap pada 10 ukuran input (N = 1 hingga 10.000) secara otomatis.
             </p>
             <button

@@ -48,8 +48,16 @@
 
   th,
   td {
-    padding: 0.7rem 1rem;
+    padding: 0.6rem 0.75rem;
     white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+
+    th,
+    td {
+      padding: 0.7rem 1rem;
+    }
   }
 
   th {
@@ -61,6 +69,31 @@
 .font-mono-tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum', 'ss01';
+}
+
+/* Compact, non-overlapping Leaflet distance labels on small screens */
+.leaflet-tooltip.sigma-map-tooltip {
+  border-radius: 6px;
+  border: 1px solid #c9d3df;
+  background-color: rgba(255, 255, 255, 0.94);
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #0d253d;
+  box-shadow: 0 2px 6px rgba(0, 55, 112, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639px) {
+  .leaflet-tooltip.sigma-map-tooltip {
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+
+  .leaflet-control-attribution {
+    max-width: 70vw;
+    font-size: 10px !important;
+  }
 }
 
 @layer components {
@@ -80,9 +113,9 @@
     @apply text-xs font-medium text-ink-500;
   }
 
-  /* Pill buttons, min 40px target (DESIGN.md button-md) */
+  /* Pill buttons, min 44px on mobile and 40px on desktop (DESIGN.md button-md) */
   .action {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 sm:min-h-10;
   }
 }
 

@@ -100,10 +100,10 @@ export default function ResultsTable({
 
   return (
     <section className="panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-5">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-4 sm:p-5">
+        <div className="min-w-0">
           <h2 className="text-base text-ink-900">Riwayat Pengujian</h2>
-          <p className="mt-0.5 text-xs text-ink-500">
+          <p className="mt-0.5 break-words text-xs text-ink-500">
             JIT warmup + adaptive batching (15 sampel) · Waktu generasi dataset dikecualikan
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function ResultsTable({
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                className={`rounded-lg px-2.5 py-1 transition-all ${
+                className={`min-h-[34px] rounded-lg px-2.5 py-1 transition-all sm:min-h-0 ${
                   filter === key
                     ? 'bg-white text-ink-900'
                     : 'text-ink-600 hover:text-ink-900'
@@ -156,7 +156,13 @@ export default function ResultsTable({
         </div>
       </div>
 
-      <div className="max-h-[420px] overflow-auto">
+      {filteredRows.length > 0 && (
+        <p className="border-b border-ink-100 bg-ink-50/70 px-4 py-1.5 text-[11px] text-ink-500 sm:hidden">
+          Geser tabel ke samping untuk melihat seluruh kolom metrik →
+        </p>
+      )}
+
+      <div className="max-h-[420px] w-full overflow-x-auto overflow-y-auto [-webkit-overflow-scrolling:touch]">
         <table className="font-mono-tabular w-full text-right text-xs sm:text-sm">
           <thead className="sticky top-0 z-10 border-b border-ink-200 bg-ink-50/95 text-[11px] text-ink-600">
             <tr>
@@ -179,7 +185,7 @@ export default function ResultsTable({
           <tbody className="divide-y divide-ink-100">
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-10 text-center font-sans text-sm text-ink-500">
+                <td colSpan={10} className="whitespace-normal px-4 py-10 text-center font-sans text-sm text-ink-500">
                   {rows.length === 0
                     ? 'Belum ada data pengujian. Pilih konfigurasi di atas lalu klik Jalankan Uji.'
                     : 'Tidak ada hasil untuk filter skenario yang dipilih.'}
