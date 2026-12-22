@@ -1,209 +1,215 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import BenchmarkChart from './components/BenchmarkChart'
+import ComplexityOverview from './components/ComplexityOverview'
+import ControlPanel from './components/ControlPanel'
+import HeroKpiStrip from './components/HeroKpiStrip'
+import RatioPreview from './components/RatioPreview'
+import ResultsTable from './components/ResultsTable'
 import RoadScaleMap from './components/RoadScaleMap'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import TopNav from './components/TopNav'
+import { SCENARIO_META, type BenchmarkRow, type TimeUnit } from './types/benchmark'
 import {
-  benchmarkDistances, gcdIterative, gcdRecursive, generateDataset,
-  type Mode, type Scenario,
+  benchmarkDistances,
+  DEFAULT_SEED,
+  FULL_BENCHMARK_SIZES,
+  generateDataset,
+  profileAlgorithms,
+  type Mode,
+  type Scenario,
 } from './utils/sigmaAlgorithm'
 
-const sizes = [10, 50, 100, 500, 1000, 2500, 5000, 10000]
-const scenarios = { best: 'Best Case', average: 'Average Case', worst: 'Worst Case' }
-const modes = { both: 'Bandingkan Keduanya', iterative: 'Iteratif', recursive: 'Rekursif' }
-const formatN = (n: number) => n.toLocaleString('id-ID')
-const time = (ms: number | null) => ms === null ? '—' : ms.toFixed(5)
-const clamp = (value: string) => Math.max(10, Math.min(10000, Math.round(Number(value))))
-
-function test(n: number, scenario: Scenario, mode: Mode) {
-  const data = generateDataset(n, scenario)
-  const { iterativeMs, recursiveMs } = benchmarkDistances(data, mode)
-  const result = mode === 'recursive' ? gcdRecursive(data) : gcdIterative(data)
-  const difference = iterativeMs === null || recursiveMs === null
-    ? null : Math.abs(iterativeMs - recursiveMs)
-  return {
-    n, scenario, mode, iterativeMs, recursiveMs, difference, gcd: result.gcd,
-    initial: data.slice(0, 5).join(' : '), final: result.ratios.slice(0, 5).join(' : '),
-  }
+function clampInput(value: string): number {
+  const parsed = Math.round(Number(value))
+  if (!Number.isFinite(parsed) || parsed < 1) return 1
+  if (parsed > 10000) return 10000
+  return parsed
 }
 
-type Row = ReturnType<typeof test>
-
-function exportCsv(rows: Row[]) {
-  const lines = ['N,Skenario,Iteratif (ms),Rekursif (ms),Selisih absolut (ms)',
-    ...rows.map(r => [r.n, scenarios[r.scenario], r.iterativeMs, r.recursiveMs, r.difference].join(','))]
-  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'sigma-benchmark.csv'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-function Chart({ rows }: { rows: Row[] }) {
-  const last = rows[0]
-  // Untuk setiap N tampilkan hasil terbaru dengan konfigurasi yang sama.
-  const unique = new Map<number, Row>()
-  for (const row of rows) {
-    if (row.scenario === last.scenario && row.mode === last.mode && !unique.has(row.n)) {
-      unique.set(row.n, row)
-    }
+function computeComparison(iterMs: number | null, recMs: number | null): {
+  differenceMs: number | null
+  speedup: number | null
+  winner: BenchmarkRow['winner']
+} {
+  if (iterMs === null || recMs === null) {
+    return { differenceMs: null, speedup: null, winner: null }
   }
-  const data = [...unique.values()].sort((a, b) => a.n - b.n)
-  return (
-    <section className="panel min-w-0 p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold">Waktu eksekusi</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            {last ? scenarios[last.scenario] + ' · Hasil terbaru per N' : 'Jalankan uji untuk melihat hasil'}
-          </p>
-        </div>
-        <div className="flex gap-4 text-xs font-medium">
-          {last?.mode !== 'recursive' && <span><span className="text-teal-600">●</span> Iteratif</span>}
-          {last?.mode !== 'iterative' && <span><span className="text-indigo-600">●</span> Rekursif</span>}
-        </div>
-      </div>
-      <div className="mt-6 h-72 text-xs">
-        {last ? <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 12, right: 23, bottom: 24, left: 18 }}>
-            <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="4 4" />
-            <XAxis dataKey="n" type="number" domain={[0, 'dataMax']} tickFormatter={formatN}
-              stroke="#64748b" tickLine={false} axisLine={false} minTickGap={16}
-              label={{ value: 'Ukuran Input (N)', position: 'bottom' }} />
-            <YAxis stroke="#64748b" tickLine={false} axisLine={false} width={62}
-              label={{ value: 'Execution Time (ms)', angle: -90, position: 'insideLeft', textAnchor: 'middle', dx: -14 }} />
-            <Tooltip labelFormatter={n => 'N = ' + formatN(Number(n))}
-              formatter={v => time(Number(v)) + ' ms'} />
-            {last.mode !== 'recursive' && <Line dataKey="iterativeMs" name="Iteratif" stroke="#0d9488"
-              strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />}
-            {last.mode !== 'iterative' && <Line dataKey="recursiveMs" name="Rekursif" stroke="#4f46e5"
-              strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />}
-          </LineChart>
-        </ResponsiveContainer> : <div className="grid h-full place-content-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-500">
-          <svg viewBox="0 0 48 40" className="mx-auto mb-3 w-12 fill-none stroke-teal-600" strokeWidth="2">
-            <path d="M3 3v33h42M9 27l11-12 8 6L43 5" />
-          </svg>
-          Gunakan Run Full Benchmark untuk melihat kurva 8 ukuran input.
-        </div>}
-      </div>
-    </section>
-  )
+  const differenceMs = Math.abs(iterMs - recMs)
+  const minTime = Math.min(iterMs, recMs)
+  const maxTime = Math.max(iterMs, recMs)
+  const speedup = minTime > 0 ? maxTime / minTime : 1
+  const winner: BenchmarkRow['winner'] =
+    speedup < 1.03 ? 'tie' : iterMs < recMs ? 'iterative' : 'recursive'
+  return { differenceMs, speedup, winner }
 }
 
 export default function App() {
   const [mode, setMode] = useState<Mode>('both')
   const [scenario, setScenario] = useState<Scenario>('average')
-  const [input, setInput] = useState('1000')
-  const [rows, setRows] = useState<Row[]>([])
+  const [inputValue, setInputValue] = useState('1000')
+  const [seed, setSeed] = useState(DEFAULT_SEED)
+  const [pureGcd, setPureGcd] = useState(true)
+  const [earlyExit, setEarlyExit] = useState(false)
+  const [timeUnit, setTimeUnit] = useState<TimeUnit>('auto')
+  const [rows, setRows] = useState<BenchmarkRow[]>([])
   const [busy, setBusy] = useState(false)
-  const last = rows[0]
+  const [progress, setProgress] = useState<{
+    current: number
+    total: number
+    n: number
+    label: string
+  } | null>(null)
+  const nextId = useRef(1)
 
-  async function run(full: boolean) {
+  const latest = rows[0]
+
+  function runSingleMeasurement(n: number, targetScenario: Scenario, targetMode: Mode): BenchmarkRow {
+    const data = generateDataset(n, targetScenario, seed)
+    const bench = benchmarkDistances(data, targetMode, { pureGcd, earlyExit })
+    const prof = profileAlgorithms(data, { earlyExit })
+    const comparison = computeComparison(bench.iterativeMs, bench.recursiveMs)
+    const previewCount = Math.min(5, data.length)
+
+    return {
+      id: nextId.current++,
+      n,
+      scenario: targetScenario,
+      mode: targetMode,
+      iterativeMs: bench.iterativeMs,
+      recursiveMs: bench.recursiveMs,
+      iterativeMedianMs: bench.iterativeMedianMs,
+      recursiveMedianMs: bench.recursiveMedianMs,
+      differenceMs: comparison.differenceMs,
+      speedup: comparison.speedup,
+      winner: comparison.winner,
+      gcd: prof.iterative.gcd,
+      consistent: prof.consistent,
+      iterModuloOps: prof.iterative.moduloOps,
+      recModuloOps: prof.recursive.moduloOps,
+      iterRecursiveCalls: prof.iterative.recursiveCalls,
+      recRecursiveCalls: prof.recursive.recursiveCalls,
+      iterMaxDepth: prof.iterative.maxStackDepth,
+      recMaxDepth: prof.recursive.maxStackDepth,
+      pureGcd: bench.pureGcd,
+      earlyExit: bench.earlyExit,
+      batchSize: bench.batchSize,
+      runs: bench.runs,
+      seed,
+      initialPreview: data.slice(0, previewCount).join(' : '),
+      finalPreview: prof.iterative.ratios.slice(0, previewCount).join(' : '),
+    }
+  }
+
+  async function executeTasks(tasks: Array<{ n: number; scenario: Scenario }>, label: string) {
+    if (busy) return
     setBusy(true)
     try {
-      const results: Row[] = []
-      for (const n of full ? sizes : [clamp(input)]) {
-        await new Promise(resolve => setTimeout(resolve, 0))
-        results.push(test(n, scenario, mode))
+      const results: BenchmarkRow[] = []
+      for (let i = 0; i < tasks.length; i++) {
+        const task = tasks[i]
+        setProgress({
+          current: i + 1,
+          total: tasks.length,
+          n: task.n,
+          label: `${label} (${SCENARIO_META[task.scenario].shortLabel})`,
+        })
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        results.push(runSingleMeasurement(task.n, task.scenario, mode))
       }
-      setRows(previous => [...results.reverse(), ...previous])
+      setRows((prev) => [...results.reverse(), ...prev])
     } finally {
+      setProgress(null)
       setBusy(false)
     }
   }
 
-  return <>
-    <header className="bg-[#10213c] text-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-4 sm:px-8">
-        <span className="grid size-9 place-items-center rounded-xl bg-teal-400 text-2xl font-bold text-slate-900">Σ</span>
-        <strong className="text-lg tracking-[.18em]">SIGMA</strong>
-        <span className="ml-auto text-xs text-slate-300">Jaringan jalan · OpenStreetMap</span>
-      </div>
-    </header>
-    <main className="mx-auto max-w-7xl space-y-5 px-5 py-8 sm:px-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Analisis Algoritma Euclidean GCD</h1>
-        <p className="mt-2 text-sm text-slate-600">Bandingkan waktu penyederhanaan rasio jarak antar titik jalan untuk penskalaan peta.</p>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
-        <form className="panel p-5" onSubmit={e => { e.preventDefault(); void run(false) }}>
-          <h2 className="mb-4 text-lg font-bold">Panel kontrol</h2>
-          <fieldset disabled={busy} className="space-y-4">
-            <label className="block text-sm font-medium">Mode algoritma
-              <select className="field mt-1.5 w-full" value={mode} onChange={e => setMode(e.target.value as Mode)}>
-                {Object.entries(modes).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-medium">Skenario uji
-              <select className="field mt-1.5 w-full" value={scenario} onChange={e => setScenario(e.target.value as Scenario)}>
-                {Object.entries(scenarios).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-              </select>
-            </label>
-            <div>
-              <label className="flex items-center justify-between text-sm font-medium">Input Size (N)
-                <input className="field w-24 text-right" type="number" min={10} max={10000} required
-                  value={input} onChange={e => setInput(e.target.value)} onBlur={() => setInput(String(clamp(input)))} />
-              </label>
-              <input type="range" aria-label="Ukuran input" className="mt-2 w-full accent-teal-600"
-                min={10} max={10000} value={clamp(input)} onChange={e => setInput(e.target.value)} />
-              <div className="flex justify-between text-xs text-slate-500"><span>10</span><span>10.000</span></div>
-            </div>
-            <div className="space-y-2">
-              <button className="action w-full bg-teal-700 text-white hover:bg-teal-800" type="submit">
-                {busy ? 'Mengukur…' : '▶  Jalankan Uji'}
-              </button>
-              <button className="action w-full border border-teal-700 text-teal-800 hover:bg-teal-50" type="button"
-                onClick={() => run(true)}>Run Full Benchmark</button>
-            </div>
-          </fieldset>
-        </form>
-        <Chart rows={rows} />
-      </div>
-      <section className="panel p-5" aria-live="polite">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">Penyederhanaan rasio jarak</h2>
-          <span className="text-xs text-slate-500">{last
-            ? scenarios[last.scenario] + ' · 5 dari ' + formatN(last.n) + ' ruas pertama'
-            : 'Belum ada hasil'}</span>
+  const handleRunSingle = () => {
+    const n = clampInput(inputValue)
+    setInputValue(String(n))
+    void executeTasks([{ n, scenario }], 'Uji Tunggal')
+  }
+
+  const handleRunFull = () => {
+    const tasks = FULL_BENCHMARK_SIZES.map((n) => ({ n, scenario }))
+    void executeTasks(tasks, 'Full Benchmark')
+  }
+
+  const handleRunAllScenarios = () => {
+    const scenariosToRun: Scenario[] = ['best', 'average', 'worst']
+    const tasks = scenariosToRun.flatMap((s) =>
+      FULL_BENCHMARK_SIZES.map((n) => ({ n, scenario: s })),
+    )
+    void executeTasks(tasks, 'Semua Skenario')
+  }
+
+  const handleRandomizeSeed = () => {
+    setSeed(Math.floor(10_000_000 + Math.random() * 89_999_999))
+  }
+
+  const progressText = progress
+    ? `${progress.current}/${progress.total} · N = ${progress.n.toLocaleString('id-ID')}`
+    : null
+
+  return (
+    <div className="min-h-screen">
+      <TopNav busy={busy} progressText={progressText} />
+
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <HeroKpiStrip latest={latest} timeUnit={timeUnit} />
+
+        <div className="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
+          <ControlPanel
+            mode={mode}
+            setMode={setMode}
+            scenario={scenario}
+            setScenario={setScenario}
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            clampInput={clampInput}
+            seed={seed}
+            onRandomizeSeed={handleRandomizeSeed}
+            pureGcd={pureGcd}
+            setPureGcd={setPureGcd}
+            earlyExit={earlyExit}
+            setEarlyExit={setEarlyExit}
+            timeUnit={timeUnit}
+            setTimeUnit={setTimeUnit}
+            busy={busy}
+            progress={progress}
+            onRunSingle={handleRunSingle}
+            onRunFull={handleRunFull}
+            onRunAllScenarios={handleRunAllScenarios}
+          />
+
+          <BenchmarkChart
+            rows={rows}
+            activeScenario={scenario}
+            activeMode={mode}
+            timeUnit={timeUnit}
+            busy={busy}
+            onRunFull={handleRunFull}
+            onRunAllScenarios={handleRunAllScenarios}
+          />
         </div>
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr]">
-          {[
-            ['Jarak awal (m)', last?.initial],
-            ['FPB semua ruas', last?.gcd],
-            ['Rasio skala akhir', last?.final],
-          ].map(([label, value], i) => <div key={label} className={'rounded-xl px-5 py-3 ' + (i === 2 ? 'bg-teal-50 text-teal-800' : 'bg-slate-50')}>
-            <p className="caption">{label}</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">{value ?? '—'}</p>
-          </div>)}
+
+        <RatioPreview latest={latest} />
+
+        <ResultsTable
+          rows={rows}
+          timeUnit={timeUnit}
+          busy={busy}
+          onClear={() => setRows([])}
+        />
+
+        <RoadScaleMap />
+
+        <ComplexityOverview />
+      </main>
+
+      <footer className="border-t border-ink-200/80 bg-white/60 py-5 text-center text-xs text-ink-500">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <strong className="font-semibold text-ink-700">SIGMA</strong> · Tugas Besar Analisis Kompleksitas Algoritma (AKA) Semester Ganjil 2026/2027
         </div>
-      </section>
-      <RoadScaleMap />
-      <section className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <div>
-            <h2 className="font-bold">Riwayat pengujian</h2>
-            <p className="mt-1 text-xs text-slate-500">Rata-rata 15 eksekusi · Waktu pembuatan data dikecualikan</p>
-          </div>
-          <button disabled={!rows.length || busy} className="action border border-slate-300 hover:bg-slate-50" onClick={() => exportCsv(rows)}>
-            <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
-            Export CSV
-          </button>
-        </div>
-        <div className="max-h-96 overflow-auto">
-          <table className="w-full text-right text-sm tabular-nums">
-            <thead className="sticky top-0 bg-slate-100 text-xs text-slate-600">
-              <tr><th className="text-left">N</th><th className="text-left">Skenario</th>
-                <th className="text-teal-700">Iteratif (ms)</th><th className="text-indigo-700">Rekursif (ms)</th><th>Selisih absolut (ms)</th></tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {!last && <tr><td colSpan={5} className="text-center text-slate-500">Belum ada pengujian.</td></tr>}
-              {rows.map((r, i) => <tr key={rows.length - i} className="hover:bg-slate-50">
-                <td className="text-left font-semibold">{formatN(r.n)}</td><td className="text-left">{scenarios[r.scenario]}</td>
-                <td>{time(r.iterativeMs)}</td><td>{time(r.recursiveMs)}</td><td>{time(r.difference)}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </>
+      </footer>
+    </div>
+  )
 }

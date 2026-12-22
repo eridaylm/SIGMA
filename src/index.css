@@ -1,14 +1,100 @@
-@tailwind base; @tailwind components; @tailwind utilities;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-body { font-family: "Segoe UI", system-ui, sans-serif; background: #f4f7fb; color: #14233e; }
-button:enabled, select, input[type=range] { cursor: pointer; }
-button:disabled { opacity: .55; }
-button { transition: background-color .15s; }
-th, td { padding: .85rem 1.25rem; white-space: nowrap; }
-th { font-weight: 600; }
+@layer base {
+  html {
+    font-family: theme('fontFamily.sans');
+    font-feature-settings: 'ss01';
+    background-color: #f6f9fc;
+    color: #0d253d;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f6f9fc;
+    color: #0d253d;
+  }
+
+  /* DESIGN.md: display tiers at weight 300 with negative tracking */
+  h1 {
+    font-weight: 300;
+    letter-spacing: -0.64px;
+  }
+
+  h2 {
+    font-weight: 300;
+    letter-spacing: -0.22px;
+  }
+
+  button:enabled,
+  select,
+  input[type='range'],
+  input[type='checkbox'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  :focus-visible {
+    outline: 2px solid #533afd;
+    outline-offset: 2px;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1rem;
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: 500;
+  }
+}
+
+/* Numeric type: Inter with tabular figures (replaces the former mono face) */
+.font-mono-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum', 'ss01';
+}
+
 @layer components {
-  .panel { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
-  .field { @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-teal-600; }
-  .caption { @apply text-xs font-semibold tracking-wide text-slate-500; }
-  .action { @apply flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold; }
+  .panel {
+    @apply rounded-lg border border-ink-200 bg-white;
+  }
+
+  .panel-subtle {
+    @apply rounded-md border border-ink-200 bg-ink-50;
+  }
+
+  .field {
+    @apply min-h-10 rounded-md border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 transition-colors focus:border-iter-600 focus:outline-none focus:ring-2 focus:ring-iter-600/25;
+  }
+
+  .caption {
+    @apply text-xs font-medium text-ink-500;
+  }
+
+  /* Pill buttons, min 40px target (DESIGN.md button-md) */
+  .action {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

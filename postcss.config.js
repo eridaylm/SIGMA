@@ -1,1 +1,3 @@
-export default { plugins: { tailwindcss: { content: ["./index.html", "./src/**/*.tsx"] } } }
+﻿import tailwind from './tailwind.config.js'
+export default { plugins: { tailwindcss: tailwind } }
+
