@@ -47,7 +47,7 @@ export default function TopNav({ busy, progressText }: TopNavProps) {
             </span>
           ) : (
             <span className="hidden rounded-full border border-ink-200 bg-ink-50 px-3 py-1 text-[11px] font-semibold text-ink-600 sm:inline-flex">
-              AKA 2026/2027 · Purwokerto
+              SIGMA-IF-13-03 · 2026/2027
             </span>
           )}
         </div>
