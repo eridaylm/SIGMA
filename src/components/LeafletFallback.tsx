@@ -1,4 +1,4 @@
-// Container lokal saat paket react-leaflet belum tersedia atau gagal dimuat.
+// Container peta Leaflet ringan (tanpa react-leaflet) dengan tampilan cadangan bila peta gagal dibuat.
 import { forwardRef, useEffect, useRef, useState } from 'react'
 import { map, type Map } from 'leaflet'
 import { MapPinIcon } from './Icons'

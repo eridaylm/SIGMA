@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer } from 'react-leaflet'
+import { MapContainer } from './LeafletFallback'
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { MapPinIcon } from './Icons'

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import BenchmarkChart from './components/BenchmarkChart'
 import ComplexityOverview from './components/ComplexityOverview'
 import ControlPanel from './components/ControlPanel'
+import ErrorBoundary from './components/ErrorBoundary'
 import HeroKpiStrip from './components/HeroKpiStrip'
 import RatioPreview from './components/RatioPreview'
 import ResultsTable from './components/ResultsTable'
@@ -200,7 +201,9 @@ export default function App() {
           onClear={() => setRows([])}
         />
 
-        <RoadScaleMap />
+        <ErrorBoundary label="Peta studi kasus">
+          <RoadScaleMap />
+        </ErrorBoundary>
 
         <ComplexityOverview />
       </main>

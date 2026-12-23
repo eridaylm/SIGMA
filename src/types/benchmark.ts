@@ -72,7 +72,7 @@ export function formatMsCell(ms: number | null, unit: TimeUnit = 'ms'): string {
     return `${us < 10 ? us.toFixed(2) : us.toFixed(1)} µs`
   }
   const value = ms < 1 ? ms.toFixed(5) : ms.toFixed(4)
-    return unit === 'auto' ? `${value} ms` : value
+  return unit === 'auto' ? `${value} ms` : value
 }
 
 export function formatDurationBadge(ms: number | null, unit: TimeUnit = 'auto'): string {
