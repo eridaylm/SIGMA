@@ -103,9 +103,8 @@ export default function ControlPanel({
                     role="radio"
                     aria-checked={active}
                     onClick={() => setMode(m)}
-                    className={`min-h-[38px] rounded-lg px-1.5 py-2 text-xs font-semibold transition-all sm:min-h-[34px] sm:px-2 sm:py-1.5 ${
-                      active ? activeStyle : 'text-ink-600 hover:text-ink-900'
-                    }`}
+                    className={`min-h-[38px] rounded-md px-1.5 py-2 text-xs font-semibold transition-colors sm:min-h-[34px] sm:px-2 sm:py-1.5 ${active ? activeStyle : 'text-ink-600 hover:bg-white/60 hover:text-ink-900'
+                      }`}
                   >
                     {MODE_META[m].shortLabel}
                   </button>
@@ -133,20 +132,18 @@ export default function ControlPanel({
                     role="radio"
                     aria-checked={active}
                     onClick={() => setScenario(s)}
-                    className={`w-full rounded-md border px-3 py-2.5 text-left transition-all ${
-                      active
+                    className={`w-full rounded-md border px-3 py-2.5 text-left transition-all ${active
                         ? 'border-iter-600 bg-iter-50/70 ring-1 ring-iter-600/20'
                         : 'border-ink-200 bg-white hover:border-ink-300 hover:bg-ink-50/70'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className={`text-xs font-semibold ${active ? 'text-iter-900' : 'text-ink-800'}`}>
                         {meta.label}
                       </span>
                       <span
-                        className={`size-2 shrink-0 rounded-full ${
-                          active ? 'bg-iter-600' : 'bg-ink-200'
-                        }`}
+                        className={`size-2 shrink-0 rounded-full ${active ? 'bg-iter-600' : 'bg-ink-200'
+                          }`}
                       />
                     </div>
                     <p className="mt-0.5 break-words text-[11px] leading-snug text-ink-500">
@@ -196,11 +193,10 @@ export default function ControlPanel({
                     key={preset.value}
                     type="button"
                     onClick={() => setInputValue(String(preset.value))}
-                    className={`font-mono-tabular min-h-[36px] rounded-lg border px-1.5 py-1 text-[11px] font-semibold transition-colors sm:min-h-[32px] ${
-                      isSelected
+                    className={`font-mono-tabular min-h-[36px] rounded-lg border px-1.5 py-1 text-[11px] font-semibold transition-colors sm:min-h-[32px] ${isSelected
                         ? 'border-iter-600 bg-iter-600 text-white'
                         : 'border-ink-200 bg-ink-50 text-ink-600 hover:bg-ink-100'
-                    }`}
+                      }`}
                   >
                     {preset.label}
                   </button>
@@ -219,9 +215,8 @@ export default function ControlPanel({
             >
               <span>Opsi Lanjutan &amp; Seed</span>
               <ChevronDownIcon
-                className={`size-4 text-ink-500 transition-transform duration-200 ${
-                  advancedOpen ? 'rotate-180' : ''
-                }`}
+                className={`size-4 text-ink-500 transition-transform duration-200 ${advancedOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
 
@@ -265,11 +260,10 @@ export default function ControlPanel({
                         key={u}
                         type="button"
                         onClick={() => setTimeUnit(u)}
-                        className={`min-h-[32px] rounded-md px-2.5 py-1 text-[11px] font-semibold ${
-                          timeUnit === u
+                        className={`min-h-[32px] rounded-md px-2.5 py-1 text-[11px] font-semibold ${timeUnit === u
                             ? 'bg-ink-900 text-white'
-                            : 'text-ink-600 hover:text-ink-900'
-                        }`}
+                            : 'text-ink-600 hover:bg-white/60 hover:text-ink-900'
+                          }`}
                       >
                         {u === 'auto' ? 'Auto (µs/ms)' : 'ms'}
                       </button>

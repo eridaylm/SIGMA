@@ -37,7 +37,7 @@ export default function HeroKpiStrip({ latest, timeUnit }: HeroKpiStripProps) {
     <section id="benchmark" className="scroll-mt-28 space-y-4 md:scroll-mt-20">
       <div className="flex flex-col gap-2.5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl leading-tight tracking-tight text-ink-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold leading-tight tracking-tight text-ink-900 sm:text-3xl">
             Analisis Kompleksitas Euclidean GCD
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-ink-600">
@@ -66,11 +66,10 @@ export default function HeroKpiStrip({ latest, timeUnit }: HeroKpiStripProps) {
           </div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span
-              className={`font-mono-tabular font-normal tracking-tight text-ink-900 ${
-                latest && !latest.speedup
-                  ? 'text-xl sm:text-2xl'
-                  : 'text-2xl sm:text-3xl'
-              }`}
+              className={`font-mono-tabular font-normal tracking-tight text-ink-900 ${latest && !latest.speedup
+                ? 'text-xl sm:text-2xl'
+                : 'text-2xl sm:text-3xl'
+                }`}
             >
               {latest?.speedup ? `${latest.speedup.toFixed(2)}×` : latest ? 'Mode Tunggal' : '—'}
             </span>
@@ -136,11 +135,10 @@ export default function HeroKpiStrip({ latest, timeUnit }: HeroKpiStripProps) {
             <span className="caption">FPB &amp; Validasi</span>
             {latest ? (
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                  latest.consistent
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-rose-200 bg-rose-50 text-rose-700'
-                }`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${latest.consistent
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-rose-200 bg-rose-50 text-rose-700'
+                  }`}
               >
                 <CheckCircleIcon className="size-3" />
                 {latest.consistent ? 'Konsisten' : 'Tidak Konsisten'}

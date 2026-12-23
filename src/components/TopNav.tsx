@@ -14,14 +14,14 @@ export default function TopNav({ busy, progressText }: TopNavProps) {
     <header className="sticky top-0 z-30 border-b border-ink-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
         <a href="#benchmark" className="flex min-w-0 items-center gap-2.5 focus:outline-none sm:gap-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-ink-900 text-base font-semibold text-iter-400 sm:size-9 sm:text-lg">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink-900 text-xl font-bold text-iter-400 shadow-sm transition-transform hover:scale-105 sm:size-10">
             Σ
           </span>
           <div className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-semibold tracking-[0.18em] text-[#0d253d]">
               SIGMA
             </span>
-            <span className="block truncate text-[11px] font-medium text-ink-500">
+            <span className="mt-0.5 block truncate text-[10px] font-medium tracking-wide text-ink-500">
               Euclidean GCD Lab
             </span>
           </div>
