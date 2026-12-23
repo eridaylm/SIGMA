@@ -1,0 +1,4 @@
+﻿N,Skenario,Mode,Pengukuran,Early Exit,Batch Size,Runs,Iteratif Mean (ms),Rekursif Mean (ms),Iteratif Median (ms),Rekursif Median (ms),Selisih Absolut (ms),Pemenang,Speedup (x),Ops Modulo Iteratif,Ops Modulo Rekursif,Panggilan Rekursif,Max Depth Iteratif,Max Depth Rekursif,FPB,Konsisten
+10000,Worst Case,Bandingkan Keduanya,Pure GCD,Ya,128,15,0.000208,0.002760,0.000000,0.000781,0.002552,iterative,13.250,14,14,31,1,29,1,Ya
+10000,Worst Case,Bandingkan Keduanya,GCD + Rasio,Tidak,16,15,0.186667,1.741250,0.168750,1.250000,1.554583,iterative,9.328,20010,67103,97101,1,30,1,Ya
+10000,Worst Case,Bandingkan Keduanya,Pure GCD,Tidak,32,15,0.077917,1.252500,0.071875,1.106250,1.174583,iterative,16.075,20010,67103,97101,1,30,1,Ya
